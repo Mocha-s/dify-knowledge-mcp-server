@@ -1,0 +1,147 @@
+{
+  "version": "1.0",
+  "description": "Dify知识库API配置模板",
+  "last_updated": "2025-08-21T15:00:00Z",
+  
+  "api": {
+    "base_url": "https://api.dify.ai/v1",
+    "api_key": "${DIFY_API_KEY}",
+    "timeout_seconds": 30,
+    "max_retries": 3,
+    "retry_backoff_factor": 2.0,
+    "retry_on_status": [429, 500, 502, 503, 504],
+    
+    "headers": {
+      "User-Agent": "dify-knowledge-mcp-server/1.0.0",
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    }
+  },
+  
+  "connection": {
+    "pool_size": 10,
+    "keepalive_timeout": 30,
+    "connect_timeout": 10,
+    "read_timeout": 30,
+    "enable_cleanup_closed": true
+  },
+  
+  "rate_limiting": {
+    "requests_per_minute": 60,
+    "burst_size": 10,
+    "per_tool_limits": {
+      "dify_list_knowledge_bases": 30,
+      "dify_search_knowledge_datasets": 60,
+      "dify_get_knowledge_base_details": 30
+    },
+    "rate_limit_retry_after": 60
+  },
+  
+  "caching": {
+    "enable_response_cache": false,
+    "cache_ttl_seconds": 300,
+    "cache_max_entries": 1000,
+    "cache_knowledge_base_list": true,
+    "cache_knowledge_base_details": true
+  },
+  
+  "error_handling": {
+    "max_error_retries": 3,
+    "error_retry_delays": [1, 2, 4],
+    "circuit_breaker": {
+      "failure_threshold": 5,
+      "reset_timeout_seconds": 60,
+      "half_open_max_calls": 3
+    }
+  },
+  
+  "logging": {
+    "log_requests": true,
+    "log_responses": false,
+    "log_request_headers": false,
+    "log_response_headers": false,
+    "max_log_body_size": 1024,
+    "sensitive_headers": ["authorization", "x-api-key"],
+    "log_level": "INFO"
+  },
+  
+  "search_defaults": {
+    "retrieval_model": {
+      "search_method": "semantic_search",
+      "reranking_enable": false,
+      "top_k": 3,
+      "score_threshold": 0.5
+    },
+    "max_query_length": 1000,
+    "max_results_per_search": 10
+  },
+  
+  "list_defaults": {
+    "default_limit": 20,
+    "max_limit": 100,
+    "default_offset": 0,
+    "include_tags": true
+  },
+  
+  "details_defaults": {
+    "include_documents": false,
+    "max_documents_per_details": 100,
+    "include_statistics": true
+  },
+  
+  "monitoring": {
+    "enable_health_checks": true,
+    "health_check_interval_seconds": 60,
+    "health_check_timeout_seconds": 10,
+    "enable_metrics": true,
+    "metrics_collection_interval_seconds": 30
+  },
+  
+  "security": {
+    "validate_ssl": true,
+    "allowed_redirect_schemes": ["https"],
+    "max_redirects": 3,
+    "verify_hostname": true
+  },
+  
+  "environment_overrides": {
+    "production": {
+      "api.timeout_seconds": 45,
+      "logging.log_responses": false,
+      "caching.enable_response_cache": true,
+      "security.validate_ssl": true,
+      "rate_limiting.requests_per_minute": 100
+    },
+    "development": {
+      "api.timeout_seconds": 60,
+      "logging.log_responses": true,
+      "caching.enable_response_cache": false,
+      "security.validate_ssl": false,
+      "rate_limiting.requests_per_minute": 300
+    },
+    "testing": {
+      "api.timeout_seconds": 10,
+      "logging.log_responses": true,
+      "rate_limiting.requests_per_minute": 1000,
+      "caching.enable_response_cache": false
+    }
+  },
+  
+  "endpoint_mapping": {
+    "list_datasets": "/datasets",
+    "get_dataset": "/datasets/{dataset_id}",
+    "search_dataset": "/datasets/{dataset_id}/hit-testing",
+    "list_documents": "/datasets/{dataset_id}/documents",
+    "health_check": "/health"
+  },
+  
+  "validation": {
+    "validate_dataset_id_format": true,
+    "dataset_id_pattern": "^[a-fA-F0-9\\-]{36}$",
+    "validate_query_length": true,
+    "max_query_length": 1000,
+    "validate_top_k_range": true,
+    "top_k_min": 1,
+    "top_k_max": 10
+  }
+}

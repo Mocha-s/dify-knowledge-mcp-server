@@ -1,0 +1,39 @@
+# Dify Knowledge MCP Server Dependencies
+# 核心 MCP 和 HTTP 服务依赖
+
+# Web 框架和异步支持
+aiohttp>=3.9.0,<4.0.0
+aiofiles>=23.0.0,<24.0.0
+
+# JSON Schema 验证
+jsonschema>=4.20.0,<5.0.0
+
+# HTTP 客户端
+httpx>=0.25.0,<1.0.0
+
+# 配置和环境管理
+python-dotenv>=1.0.0,<2.0.0
+
+# 日志和监控
+structlog>=23.0.0,<24.0.0
+
+# 数据处理
+pydantic>=2.5.0,<3.0.0
+
+# 开发和测试依赖（可选）
+pytest>=7.4.0,<8.0.0
+pytest-asyncio>=0.21.0,<1.0.0
+pytest-cov>=4.1.0,<5.0.0
+
+# 代码质量工具（可选）
+black>=23.0.0,<24.0.0
+flake8>=6.0.0,<7.0.0
+mypy>=1.7.0,<2.0.0
+
+# 生产部署相关
+gunicorn>=21.2.0,<22.0.0
+uvloop>=0.19.0,<1.0.0  # Linux/macOS 性能优化
+
+# 安全相关
+cryptography>=41.0.0,<42.0.0
+PyJWT>=2.8.0,<3.0.0
