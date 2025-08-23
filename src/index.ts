@@ -309,6 +309,29 @@ export class DifyKnowledgeMcpServer {
           console.log(`♻️  Reusing existing session: ${sessionId}`);
           // Reuse existing transport
           transport = transports[sessionId];
+        } else if (sessionId && !transports[sessionId]) {
+          console.log(`🔄 Session ID provided but transport not found: ${sessionId}, recreating...`);
+          // Session exists but transport was lost, recreate it
+          transport = new StreamableHTTPServerTransport({
+            sessionIdGenerator: () => sessionId, // Use existing session ID
+            onsessioninitialized: (newSessionId) => {
+              console.log(`✅ Session recreated: ${newSessionId}`);
+              transports[newSessionId] = transport;
+            },
+            enableDnsRebindingProtection: false,
+          });
+
+          // Clean up transport when closed
+          transport.onclose = () => {
+            if (transport.sessionId) {
+              console.log(`🧹 Cleaning up session: ${transport.sessionId}`);
+              delete transports[transport.sessionId];
+            }
+          };
+
+          // Connect to the MCP server
+          await this.mcpServer.connect(transport);
+          console.log('🔗 Transport reconnected to MCP server');
         } else if (!sessionId && this.isInitializeRequest(req.body)) {
           console.log('🆕 Creating new session for initialize request');
           // New initialization request
@@ -336,15 +359,15 @@ export class DifyKnowledgeMcpServer {
           await this.mcpServer.connect(transport);
           console.log('🔗 Transport connected to MCP server');
         } else {
-          console.log('❌ Invalid request - no session ID and not initialize');
+          console.log(`❌ Invalid request - sessionId: ${sessionId}, method: ${req.body?.method}, available sessions: ${Object.keys(transports).join(', ')}`);
           // Invalid request
           res.status(400).json({
             jsonrpc: '2.0',
             error: {
               code: -32000,
-              message: 'Bad Request: No valid session ID provided',
+              message: 'Bad Request: No valid session ID provided or session expired',
             },
-            id: null,
+            id: req.body?.id || null,
           });
           return;
         }
@@ -361,7 +384,7 @@ export class DifyKnowledgeMcpServer {
               code: -32603,
               message: 'Internal server error',
             },
-            id: null,
+            id: req.body?.id || null,
           });
         }
       }
