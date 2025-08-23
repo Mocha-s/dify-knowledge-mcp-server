@@ -1,0 +1,58 @@
+# Docker ignore patterns for optimal build context
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Source control
+.git/
+.gitignore
+
+# Environment files (use docker-compose env instead)
+.env*
+!.env.example
+
+# Build outputs (will be generated in container)
+dist/
+build/
+*.tsbuildinfo
+
+# Development files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Documentation
+README.md
+CHANGELOG.md
+MIGRATION.md
+
+# Test files
+coverage/
+.nyc_output
+test-*.js
+
+# Logs (will be mounted as volumes)
+logs/
+*.log
+
+# Backup directories
+bk/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Cache
+.cache/
+.parcel-cache/
+
+# Docker specific ignores
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Deployment scripts
+deploy.sh
+deployment/
