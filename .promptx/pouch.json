@@ -1,0 +1,86 @@
+{
+  "currentState": "memory_saved",
+  "stateHistory": [
+    {
+      "from": "initial",
+      "command": "init",
+      "timestamp": "2025-08-23T02:50:04.510Z",
+      "args": [
+        {
+          "workingDirectory": "/opt/dify-knowledge-mcp-server",
+          "ideType": "claude"
+        }
+      ]
+    },
+    {
+      "from": "initialized",
+      "command": "welcome",
+      "timestamp": "2025-08-23T02:50:14.388Z",
+      "args": []
+    },
+    {
+      "from": "service_discovery",
+      "command": "action",
+      "timestamp": "2025-08-23T02:51:20.521Z",
+      "args": [
+        "noface"
+      ]
+    },
+    {
+      "from": "role_activated_with_memory",
+      "command": "action",
+      "timestamp": "2025-08-23T02:51:41.810Z",
+      "args": [
+        "mcp-developer"
+      ]
+    },
+    {
+      "from": "role_activated_with_memory",
+      "command": "learn",
+      "timestamp": "2025-08-23T02:53:19.983Z",
+      "args": [
+        "@file:///opt/typescript-sdk/"
+      ]
+    },
+    {
+      "from": "learn_error",
+      "command": "remember",
+      "timestamp": "2025-08-23T02:54:33.058Z",
+      "args": [
+        "mcp-developer",
+        "从MCP TypeScript SDK学习到的重要架构模式和最佳实践：\n\n## 核心架构洞察\n1. **分层设计**：client/, server/, shared/ 的清晰分层，与我们的四层架构呼应\n2. **传输抽象**：stdio, streamableHttp, sse 等多种传输方式的统一接口\n3. **高级服务器接口**：McpServer类提供了registerTool, registerResource, registerPrompt的简化API\n\n## 关键技术模式\n- **Zod Schema验证**：使用zod进行输入验证和类型安全\n- **ResourceTemplate**：支持动态URI模板，如\"users://{userId}/profile\"\n- **工具结果标准化**：统一使用{content: [{type, text}]}格式\n- **会话管理**：StreamableHTTPServerTransport支持sessionId和状态管理\n\n## 生产级特性\n- **DNS重绑定保护**：enableDnsRebindingProtection防止安全漏洞\n- **CORS配置**：正确暴露Mcp-Session-Id头部给浏览器客户端\n- **错误处理**：完整的JSON-RPC 2.0错误码映射\n- **通知去重**：支持debouncedNotificationMethods减少网络开销\n\n## 与当前实现的对比\n- **我们的优势**：四层架构更清晰，策略模式更灵活，安全配置更完善\n- **可借鉴点**：McpServer的简化API，ResourceTemplate的URI模板，工具的title字段支持\n- **需改进**：考虑添加工具的enable/disable动态管理，完善通知去重机制"
+      ]
+    },
+    {
+      "from": "memory_saved",
+      "command": "remember",
+      "timestamp": "2025-08-23T03:01:52.992Z",
+      "args": [
+        "mcp-developer",
+        "MCP迁移到官方SDK标准的关键差异分析和架构方案：\n\n## 核心差异点\n1. **服务器类命名**: MCPServer → McpServer (官方标准)\n2. **API简化**: 当前复杂的BaseService+策略模式 → 官方简化的registerTool API\n3. **工具注册**: registry.json + BaseService → 直接代码注册\n4. **结果格式**: 复杂的ToolResult → 简化的 {content: [{type, text}]}\n\n## 迁移优势方案\n**Phase 1: 兼容层建设** - 保留现有架构优势，添加官方API\n**Phase 2: 渐进式替换** - 逐步替换核心组件\n**Phase 3: 功能增强** - 整合两种架构的优点\n\n## 保留的核心价值\n- 四层架构的清晰分离\n- 策略模式的灵活性  \n- 完善的安全配置\n- 统一的错误处理\n\n## 借鉴的官方特性\n- McpServer简化API\n- registerTool直接注册\n- 标准化命名规范\n- 简化的工具结果格式"
+      ]
+    },
+    {
+      "from": "memory_saved",
+      "command": "init",
+      "timestamp": "2025-08-23T03:28:25.180Z",
+      "args": [
+        {
+          "workingDirectory": "/opt/dify-knowledge-mcp-server"
+        }
+      ]
+    },
+    {
+      "from": "initialized",
+      "command": "remember",
+      "timestamp": "2025-08-23T03:55:29.830Z",
+      "args": [
+        "mcp-developer",
+        "Dify Knowledge MCP Server v2.0 TypeScript迁移完成\n\n## 项目概述\n成功将Dify Knowledge MCP Server从Python v1.x迁移到TypeScript v2.0，使用官方@modelcontextprotocol/sdk实现。\n\n## 核心技术栈\n- TypeScript + Node.js 18+\n- @modelcontextprotocol/sdk v1.17.4\n- Express.js用于HTTP传输层\n- Zod用于参数验证\n- MCP 2025-06-18协议规范\n\n## 实现的5个工具\n1. dify_list_knowledge_bases - 列出知识库\n2. dify_search_knowledge_base - 搜索知识库\n3. dify_show_knowledge_base - 显示知识库详情\n4. dify_show_document_details - 显示文档详情\n5. dify_list_documents - 列出文档\n\n## 关键问题和解决方案\n\n### HTTP服务器启动问题\n问题：StreamableHTTPServerTransport需要Express集成\n解决：添加Express服务器处理POST/GET/DELETE /mcp端点\n\n### DNS重绑定保护\n问题：局域网IP被拒绝(10.10.1.84)\n解决：设置enableDnsRebindingProtection: false允许所有连接\n\n### CORS支持\n添加完整CORS中间件支持跨域访问：\n- Access-Control-Allow-Origin: *\n- Access-Control-Expose-Headers: mcp-session-id\n\n### npm参数传递问题\n问题：npm start --http被误解析为npm选项\n解决：使用--分隔符或专用npm脚本\n\n## 启动方式\n```bash\n# stdio模式\nnpm start\n\n# HTTP本地\nnpm run start:http\n\n# HTTP外网\nnpm run start:http:external\n\n# 直接Node.js\nnode dist/index.js --http --host 0.0.0.0 --port 8080\n```\n\n## 环境变量\n- DIFY_API_KEY - Dify API密钥\n- DIFY_API_BASE_URL - Dify API端点(默认https://api.dify.ai/v1)\n\n## 项目路径\n/opt/dify-knowledge-mcp-server",
+        "--tags",
+        "typescript mcp migration dify express"
+      ]
+    }
+  ],
+  "lastUpdated": "2025-08-23T03:55:29.832Z"
+}

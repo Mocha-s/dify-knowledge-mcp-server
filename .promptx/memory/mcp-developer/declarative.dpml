@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<memory>
+  <item id="mem_1755917673060_4zzns8jo1" time="2025/08/23 02:54">
+    <content>
+      从MCP TypeScript SDK学习到的重要架构模式和最佳实践：
+    
+      ## 核心架构洞察
+      1. **分层设计**：client/, server/, shared/ 的清晰分层，与我们的四层架构呼应
+      2. **传输抽象**：stdio, streamableHttp, sse 等多种传输方式的统一接口
+      3. **高级服务器接口**：McpServer类提供了registerTool, registerResource, registerPrompt的简化API
+    
+      ## 关键技术模式
+      - **Zod Schema验证**：使用zod进行输入验证和类型安全
+      - **ResourceTemplate**：支持动态URI模板，如&quot;users://{userId}/profile&quot;
+      - **工具结果标准化**：统一使用{content: [{type, text}]}格式
+      - **会话管理**：StreamableHTTPServerTransport支持sessionId和状态管理
+    
+      ## 生产级特性
+      - **DNS重绑定保护**：enableDnsRebindingProtection防止安全漏洞
+      - **CORS配置**：正确暴露Mcp-Session-Id头部给浏览器客户端
+      - **错误处理**：完整的JSON-RPC 2.0错误码映射
+      - **通知去重**：支持debouncedNotificationMethods减少网络开销
+    
+      ## 与当前实现的对比
+      - **我们的优势**：四层架构更清晰，策略模式更灵活，安全配置更完善
+      - **可借鉴点**：McpServer的简化API，ResourceTemplate的URI模板，工具的title字段支持
+      - **需改进**：考虑添加工具的enable/disable动态管理，完善通知去重机制
+    </content>
+    <tags>#最佳实践 #工具使用</tags>
+  </item>
+  <item id="mem_1755918112993_uuvigwapr" time="2025/08/23 03:01">
+    <content>
+      MCP迁移到官方SDK标准的关键差异分析和架构方案：
+    
+      ## 核心差异点
+      1. **服务器类命名**: MCPServer → McpServer (官方标准)
+      2. **API简化**: 当前复杂的BaseService+策略模式 → 官方简化的registerTool API
+      3. **工具注册**: registry.json + BaseService → 直接代码注册
+      4. **结果格式**: 复杂的ToolResult → 简化的 {content: [{type, text}]}
+    
+      ## 迁移优势方案
+      **Phase 1: 兼容层建设** - 保留现有架构优势，添加官方API
+      **Phase 2: 渐进式替换** - 逐步替换核心组件
+      **Phase 3: 功能增强** - 整合两种架构的优点
+    
+      ## 保留的核心价值
+      - 四层架构的清晰分离
+      - 策略模式的灵活性
+      - 完善的安全配置
+      - 统一的错误处理
+    
+      ## 借鉴的官方特性
+      - McpServer简化API
+      - registerTool直接注册
+      - 标准化命名规范
+      - 简化的工具结果格式
+    </content>
+    <tags>#工具使用</tags>
+  </item>
+  <item id="mem_1755921329831_wl56n4k0x" time="2025/08/23 03:55">
+    <content>
+      Dify Knowledge MCP Server v2.0 TypeScript迁移完成
+    
+      ## 项目概述
+      成功将Dify Knowledge MCP Server从Python v1.x迁移到TypeScript v2.0，使用官方@modelcontextprotocol/sdk实现。
+    
+      ## 核心技术栈
+      - TypeScript + Node.js 18+
+      - @modelcontextprotocol/sdk v1.17.4
+      - Express.js用于HTTP传输层
+      - Zod用于参数验证
+      - MCP 2025-06-18协议规范
+    
+      ## 实现的5个工具
+      1. dify_list_knowledge_bases - 列出知识库
+      2. dify_search_knowledge_base - 搜索知识库
+      3. dify_show_knowledge_base - 显示知识库详情
+      4. dify_show_document_details - 显示文档详情
+      5. dify_list_documents - 列出文档
+    
+      ## 关键问题和解决方案
+    
+      ### HTTP服务器启动问题
+      问题：StreamableHTTPServerTransport需要Express集成
+      解决：添加Express服务器处理POST/GET/DELETE /mcp端点
+    
+      ### DNS重绑定保护
+      问题：局域网IP被拒绝(10.10.1.84)
+      解决：设置enableDnsRebindingProtection: false允许所有连接
+    
+      ### CORS支持
+      添加完整CORS中间件支持跨域访问：
+      - Access-Control-Allow-Origin: *
+      - Access-Control-Expose-Headers: mcp-session-id
+    
+      ### npm参数传递问题
+      问题：npm start --http被误解析为npm选项
+      解决：使用--分隔符或专用npm脚本
+    
+      ## 启动方式
+      ```bash
+      # stdio模式
+      npm start
+    
+      # HTTP本地
+      npm run start:http
+    
+      # HTTP外网
+      npm run start:http:external
+    
+      # 直接Node.js
+      node dist/index.js --http --host 0.0.0.0 --port 8080
+      ```
+    
+      ## 环境变量
+      - DIFY_API_KEY - Dify API密钥
+      - DIFY_API_BASE_URL - Dify API端点(默认https://api.dify.ai/v1)
+    
+      ## 项目路径
+      /opt/dify-knowledge-mcp-server
+    </content>
+    <tags>#工具使用</tags>
+  </item>
+</memory>

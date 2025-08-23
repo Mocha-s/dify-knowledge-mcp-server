@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "source": "project",
+  "metadata": {
+    "version": "2.0.0",
+    "description": "project 级资源注册表",
+    "createdAt": "2025-08-23T03:43:21.909Z",
+    "updatedAt": "2025-08-23T03:43:21.912Z",
+    "resourceCount": 3
+  },
+  "resources": [
+    {
+      "id": "mcp-development-workflow",
+      "source": "project",
+      "protocol": "execution",
+      "name": "Mcp Development Workflow 执行模式",
+      "description": "执行模式，定义具体的行为模式",
+      "reference": "@project://.promptx/resource/role/mcp-developer/execution/mcp-development-workflow.execution.md",
+      "metadata": {
+        "createdAt": "2025-08-23T03:43:21.911Z",
+        "updatedAt": "2025-08-23T03:43:21.911Z",
+        "scannedAt": "2025-08-23T03:43:21.911Z",
+        "path": "role/mcp-developer/execution/mcp-development-workflow.execution.md"
+      }
+    },
+    {
+      "id": "mcp-developer",
+      "source": "project",
+      "protocol": "role",
+      "name": "Mcp Developer 角色",
+      "description": "专业角色，提供特定领域的专业能力",
+      "reference": "@project://.promptx/resource/role/mcp-developer/mcp-developer.role.md",
+      "metadata": {
+        "createdAt": "2025-08-23T03:43:21.911Z",
+        "updatedAt": "2025-08-23T03:43:21.911Z",
+        "scannedAt": "2025-08-23T03:43:21.911Z",
+        "path": "role/mcp-developer/mcp-developer.role.md"
+      }
+    },
+    {
+      "id": "protocol-expertise",
+      "source": "project",
+      "protocol": "thought",
+      "name": "Protocol Expertise 思维模式",
+      "description": "思维模式，指导AI的思考方式",
+      "reference": "@project://.promptx/resource/role/mcp-developer/thought/protocol-expertise.thought.md",
+      "metadata": {
+        "createdAt": "2025-08-23T03:43:21.912Z",
+        "updatedAt": "2025-08-23T03:43:21.912Z",
+        "scannedAt": "2025-08-23T03:43:21.912Z",
+        "path": "role/mcp-developer/thought/protocol-expertise.thought.md"
+      }
+    }
+  ],
+  "stats": {
+    "totalResources": 3,
+    "byProtocol": {
+      "execution": 1,
+      "role": 1,
+      "thought": 1
+    },
+    "bySource": {
+      "project": 3
+    }
+  }
+}

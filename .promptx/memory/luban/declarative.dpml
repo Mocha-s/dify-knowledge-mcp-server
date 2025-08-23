@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<memory>
+  <item id="mem_1755787487639_pgopgwk8y" time="2025/08/21 14:44">
+    <content>
+      MCP (Model Context Protocol) 核心架构知识：
+    
+      ## 核心组件架构
+      - **Host**: 容器和协调器，创建和管理多个client实例，控制连接权限和生命周期，执行安全策略和用户同意要求
+      - **Clients**: 由host创建，与服务器保持一对一的隔离连接，处理协议协商和能力交换，路由协议消息
+      - **Servers**: 提供专门的上下文和能力，通过MCP原语暴露resources、tools和prompts，独立运行且专注特定职责
+    
+      ## 设计原则
+      1. 服务器应极易构建 - 简单接口最小化实现开销
+      2. 服务器应高度可组合 - 每个服务器提供独立功能
+      3. 服务器无法读取完整对话内容或&quot;看到&quot;其他服务器 - 保持隔离
+      4. 功能可以逐步添加 - 核心协议提供最小必需功能
+    
+      ## 协议生命周期
+      1. **初始化**: 能力协商和协议版本协议
+      2. **操作**: 正常协议通信
+      3. **关闭**: 连接的优雅终止
+    
+      ## JSON-RPC消息格式
+      - **Requests**: 包含ID(不能为null)、method、可选params
+      - **Responses**: 包含相同ID、result或error(二选一)
+      - **Notifications**: 不包含ID的单向消息
+    
+      ## 能力协商系统
+      - 客户端能力: roots(文件系统根目录)、sampling(LLM采样)、elicitation(询问用户信息)
+      - 服务器能力: prompts(提示模板)、resources(可读资源)、tools(可调用工具)、logging(日志)、completions(自动完成)
+      - 必须在初始化时声明，只能使用协商成功的能力
+    </content>
+    <tags>#工具使用</tags>
+  </item>
+  <item id="mem_1755787724444_g8xr2r3fj" time="2025/08/21 14:48">
+    <content>
+      MCP Streamable HTTP 传输协议详解：
+    
+      ## 核心特性
+      - 替代旧版HTTP+SSE传输，支持多客户端连接
+      - 基于HTTP POST/GET请求，可选Server-Sent Events(SSE)流
+      - 单一HTTP端点支持POST和GET方法
+      - 支持流式传输和服务器到客户端的通知请求
+    
+      ## 安全要求（关键）
+      1. **必须验证Origin头**防止DNS重绑攻击
+      2. **本地服务器应只绑定localhost(127.0.0.1)**而非所有网络接口
+      3. **应实现适当的身份验证**用于所有连接
+    
+      ## 消息发送机制
+      - 每个JSON-RPC消息必须是新的HTTP POST请求
+      - 必须包含Accept头：application/json和text/event-stream
+      - POST体必须是单个JSON-RPC请求/通知/响应
+      - 通知/响应返回202 Accepted，请求可返回JSON或SSE流
+    
+      ## SSE流处理
+      - 服务器可启动SSE流发送相关的请求/通知
+      - 应包含原始请求的JSON-RPC响应
+      - 发送响应后应关闭SSE流
+      - 断开不等于取消，需显式发送CancelledNotification
+    
+      ## 会话管理
+      - 服务器可分配Mcp-Session-Id头来建立状态会话
+      - 客户端必须在后续请求中包含会话ID
+      - 服务器可随时终止会话(404响应)
+      - 客户端应发送HTTP DELETE显式终止会话
+    
+      ## 协议版本头
+      - 必须包含MCP-Protocol-Version头在所有HTTP请求中
+      - 版本应为初始化时协商的版本
+      - 向后兼容：无头时假定2025-03-26版本
+    </content>
+    <tags>#其他</tags>
+  </item>
+  <item id="mem_1755787769620_nxwbcfi85" time="2025/08/21 14:49">
+    <content>
+      MCP Resources和Schema管理机制：
+    
+      ## MCP Resources管理
+      ### 核心特性
+      - 服务器通过标准化协议暴露资源
+      - 资源通过URI唯一标识
+      - 支持文本和二进制内容类型
+      - 可选注释：audience、priority、lastModified日期
+    
+      ### API端点
+      - **resources/list**: 资源列表API，支持分页，返回URI、名称、标题、描述元数据
+      - **resources/read**: 资源读取API，获取完整资源内容，支持不同内容类型
+    
+      ### 订阅能力
+      - 可选subscribe功能跟踪资源变化
+      - 服务器可发送更新通知
+      - 客户端可订阅特定资源
+    
+      ### 模板支持
+      - 允许参数化资源发现
+      - 使用URI模板
+      - 支持参数自动完成
+    
+      ## MCP Schema系统
+      ### TypeScript Schema规范
+      - 协议版本: &quot;2025-06-18&quot;
+      - JSON-RPC版本: &quot;2.0&quot;
+      - GitHub官方schema: schema/2025-06-18/schema.ts
+    
+      ### 核心交互类型
+      - 初始化(Initialization)
+      - 资源和工具管理
+      - 采样消息(Sampling messages)
+      - 日志记录(Logging)
+      - 自动完成(Autocomplete)
+      - 询问(Elicitation)
+    
+      ### 验证要求
+      - 标准JSON-RPC错误码
+      - 资源未找到特定错误码(-32002)
+      - 服务器必须验证资源URI
+      - 实现访问控制和权限检查
+    </content>
+    <tags>#工具使用</tags>
+  </item>
+  <item id="mem_1755787840838_68vjas73w" time="2025/08/21 14:50">
+    <content>
+      MCP开发实战指南 - 完整实现路径：
+    
+      ## 1. MCP服务器开发核心要点
+      ### 必须实现的组件
+      - **初始化处理**: initialize请求/响应，能力协商，protocol version匹配
+      - **能力声明**: 在initialize响应中正确声明server capabilities
+      - **生命周期管理**: 处理initialized通知，优雅关闭连接
+      - **JSON-RPC标准**: 严格遵循2.0规范，正确处理id、method、params
+    
+      ### 传输层选择
+      - **stdio**: 适合简单本地集成，子进程通信
+      - **Streamable HTTP**: 适合多客户端、远程服务，需实现Origin验证和会话管理
+    
+      ## 2. 关键安全考虑
+      - **HTTP服务器**: 验证Origin头防DNS重绑，绑定localhost，实现身份验证
+      - **工具执行**: 获得用户明确同意，清晰说明工具功能，实现访问控制
+      - **数据隐私**: 用户数据需明确同意才能暴露，不传输到未授权位置
+    
+      ## 3. 开发优先级建议
+      1. **基础协议**: JSON-RPC消息处理，初始化流程
+      2. **资源系统**: resources/list和resources/read API
+      3. **工具系统**: tools/list和tools/call API
+      4. **高级特性**: 订阅、通知、采样等
+    
+      ## 4. 错误处理最佳实践
+      - **标准错误码**: -32002(资源未找到)，-32601(方法不存在)
+      - **友好错误信息**: 给用户清晰的错误说明
+      - **超时处理**: 实现请求超时，支持取消通知
+      - **优雅降级**: 未支持的功能返回适当错误而非崩溃
+    
+      ## 5. 测试和调试策略
+      - **协议合规性**: 验证JSON-RPC格式正确性
+      - **能力协商**: 测试capability negotiation流程
+      - **并发处理**: 多客户端连接测试
+      - **边界条件**: 无效请求、网络中断处理
+    </content>
+    <tags>#最佳实践 #流程管理 #工具使用</tags>
+  </item>
+  <item id="mem_1755791103713_oex86ico9" time="2025/08/21 15:45">
+    <content>
+      Dify Knowledge Base MCP Integration Project:
+    
+      API分析完成:
+      1. 认证: Bearer Token (dataset-4L4SGvxTppdJnWo7lRDYAVaS)
+      2. Base URL: https://df.icgd.fun:6688/v1
+      3. 核心接口:
+      - GET /datasets - 获取知识库列表 (支持分页、关键词筛选)
+      - GET /datasets/{id} - 获取知识库详情
+      - GET /datasets/{id}/documents - 获取文档列表
+      4. 数据格式: 统一分页响应格式，包含data/has_more/total/page/limit
+      5. Dataset字段: id/name/description/document_count/word_count/embedding_model等
+      6. Document字段: id/name/tokens/indexing_status/word_count/hit_count等
+    
+      需要实现的MCP工具:
+      1. dify_list_knowledge_bases - 列出所有知识库
+      2. dify_get_knowledge_base_details - 获取知识库详情
+      3. dify_search_documents - 搜索知识库文档
+    
+      技术要求:
+      - 基于已有的service_enhanced.py BaseService架构
+      - 集成mcp_compliance.py的ToolResult标准格式
+      - 使用security_enhanced.py的安全配置
+      - 实现适当的错误处理和重试机制
+    </content>
+    <tags>#工具使用</tags>
+  </item>
+  <item id="mem_1755839983353_dtdsjvsjt" time="2025/08/22 05:19">
+    <content>
+      Dify Knowledge MCP Server 工具列表为空问题诊断结果：
+    
+      ## 问题分析
+      服务器连接成功，协议协商2025-06-18版本正常，Tool Manager初始化显示3个服务已加载，但前端工具列表为空。
+    
+      ## 根本原因分析
+      通过代码审查发现：tools.json注册表结构完整，Tool Manager的list_tools()方法正确实现，但可能存在以下问题：
+    
+      1. **MCP协议兼容性问题**: 当前实现可能未完全符合MCP 2025-06-18的tools/list响应格式
+      2. **服务实例加载问题**: _preload_services()可能存在服务加载失败但未正确报错的情况
+      3. **JSON-RPC响应格式问题**: tools/list的响应格式可能不符合MCP标准
+    
+      ## 关键发现
+      - 服务器日志显示&quot;Tool Manager initialized with 3 services&quot;但工具列表为空
+      - 需要检查服务实例是否真实加载成功
+      - 需要验证tools/list响应是否符合MCP协议标准格式
+    
+      ## 诊断方向
+      1. 检查服务实例实际加载状态
+      2. 验证MCP协议tools/list响应格式
+      3. 检查服务端点导入是否成功
+      4. 验证JSON-RPC响应是否符合2025-06-18标准
+    
+      ## 解决策略
+      需要添加详细的调试日志，验证每个步骤的执行状态，特别是服务实例化过程。
+    </content>
+    <tags>#流程管理 #工具使用</tags>
+  </item>
+  <item id="mem_1755867353229_0zrolw3mp" time="2025/08/22 12:55">
+    <content>
+      用户要求规范化Dify Knowledge MCP工具命名，需要统一命名规范和风格，确保工具名称清晰、一致且符合MCP最佳实践。当前工具包括：
+      1. dify_list_knowledge_bases - 知识库列表
+      2. dify_get_knowledge_base_details - 知识库详情
+      3. dify_list_documents - 文档列表
+      4. dify_search_knowledge_datasets - 知识库搜索
+    
+      需要分析现有命名并提供统一的规范化建议。
+    </content>
+    <tags>#最佳实践 #工具使用</tags>
+  </item>
+</memory>
