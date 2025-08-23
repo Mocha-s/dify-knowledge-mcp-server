@@ -1,0 +1,14 @@
+services:
+  dify-mcp-server:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=3000
+      - DIFY_API_KEY=${DIFY_API_KEY}
+      - DIFY_API_BASE_URL=${DIFY_API_BASE_URL:-https://api.dify.ai/v1}
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
