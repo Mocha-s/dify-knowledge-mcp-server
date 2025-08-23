@@ -61,18 +61,26 @@ export class DifyKnowledgeMcpServer {
       'dify_search_knowledge_base',
       {
         title: 'Search Knowledge Base',
-        description: 'Search documents in a specific knowledge base',
+        description: 'Search documents in a specific knowledge base with advanced options',
         inputSchema: {
           knowledge_base_id: z.string().describe('Knowledge base ID'),
           query: z.string().describe('Search query'),
-          top_k: z.number().optional().describe('Number of results to return')
+          top_k: z.number().optional().describe('Number of results to return (default: 3)'),
+          search_method: z.enum(['keyword_search', 'semantic_search', 'full_text_search', 'hybrid_search']).optional().describe('Search method (default: semantic_search)'),
+          score_threshold: z.number().optional().describe('Minimum score threshold for results'),
+          score_threshold_enabled: z.boolean().optional().describe('Enable score threshold filtering'),
+          reranking_enable: z.boolean().optional().describe('Enable result reranking (default: true)')
         }
       },
-      async ({ knowledge_base_id, query, top_k }) => {
+      async ({ knowledge_base_id, query, top_k, search_method, score_threshold, score_threshold_enabled, reranking_enable }) => {
         const result = await this.difyTools.searchKnowledgeBase({
           knowledge_base_id,
           query,
-          top_k
+          top_k,
+          search_method,
+          score_threshold,
+          score_threshold_enabled,
+          reranking_enable
         });
         return {
           content: [{
@@ -131,9 +139,9 @@ export class DifyKnowledgeMcpServer {
 
     // 注册文档列表工具
     this.mcpServer.registerTool(
-      'dify_list_documents',
+      'dify_list_documents_bases',
       {
-        title: 'List Documents',
+        title: 'List Documents in Knowledge Base',
         description: 'List documents in a knowledge base',
         inputSchema: {
           knowledge_base_id: z.string().describe('Knowledge base ID'),
@@ -144,6 +152,99 @@ export class DifyKnowledgeMcpServer {
         const result = await this.difyTools.listDocuments({
           knowledge_base_id,
           limit
+        });
+        return {
+          content: [{
+            type: 'text' as const,
+            text: JSON.stringify(result, null, 2)
+          }]
+        };
+      }
+    );
+
+    // 注册文档分段查询工具
+    this.mcpServer.registerTool(
+      'dify_get_document_segments',
+      {
+        title: 'Get Document Segments',
+        description: 'Get segments of a specific document',
+        inputSchema: {
+          dataset_id: z.string().describe('Dataset/Knowledge base ID'),
+          document_id: z.string().describe('Document ID'),
+          keyword: z.string().optional().describe('Search keyword'),
+          status: z.string().optional().describe('Segment status (e.g., completed)'),
+          page: z.number().optional().describe('Page number'),
+          limit: z.number().optional().describe('Number of results per page (default 20, max 100)')
+        }
+      },
+      async ({ dataset_id, document_id, keyword, status, page, limit }) => {
+        const result = await this.difyTools.getDocumentSegments({
+          dataset_id,
+          document_id,
+          keyword,
+          status,
+          page,
+          limit
+        });
+        return {
+          content: [{
+            type: 'text' as const,
+            text: JSON.stringify(result, null, 2)
+          }]
+        };
+      }
+    );
+
+    // 注册子分段查询工具
+    this.mcpServer.registerTool(
+      'dify_get_child_segments',
+      {
+        title: 'Get Child Segments',
+        description: 'Get child segments of a document segment',
+        inputSchema: {
+          dataset_id: z.string().describe('Dataset/Knowledge base ID'),
+          document_id: z.string().describe('Document ID'),
+          segment_id: z.string().describe('Segment ID'),
+          keyword: z.string().optional().describe('Search keyword'),
+          page: z.number().optional().describe('Page number (default 1)'),
+          limit: z.number().optional().describe('Number of results per page (default 20, max 100)')
+        }
+      },
+      async ({ dataset_id, document_id, segment_id, keyword, page, limit }) => {
+        const result = await this.difyTools.getChildSegments({
+          dataset_id,
+          document_id,
+          segment_id,
+          keyword,
+          page,
+          limit
+        });
+        return {
+          content: [{
+            type: 'text' as const,
+            text: JSON.stringify(result, null, 2)
+          }]
+        };
+      }
+    );
+
+    // 注册分段详情查询工具
+    this.mcpServer.registerTool(
+      'dify_get_segment_detail',
+      {
+        title: 'Get Segment Detail',
+        description: 'Get detailed information about a specific segment',
+        inputSchema: {
+          dataset_id: z.string().describe('Dataset/Knowledge base ID'),
+          document_id: z.string().describe('Document ID'),
+          segment_id: z.string().describe('Segment ID')
+        }
+      },
+      async ({ dataset_id, document_id, segment_id }) => {
+        const result = await this.difyTools.getSegmentDetail({
+          dataset_id,
+          document_id,
+          segment_id
         });
         return {
           content: [{

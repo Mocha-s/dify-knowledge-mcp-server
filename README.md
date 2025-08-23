@@ -89,7 +89,7 @@ export MCP_ALLOWED_ORIGINS="*"                       # CORS 来源
 
 ### 文档管理
 
-#### `dify_list_documents`
+#### `dify_list_documents_bases`
 列出知识库中的文档
 - **参数**：
   - `knowledge_base_id`（必需）- 知识库 ID
@@ -103,15 +103,55 @@ export MCP_ALLOWED_ORIGINS="*"                       # CORS 来源
   - `document_id`（必需）- 文档 ID
 - **返回**：文档详情和统计信息
 
+### 文档分段管理
+
+#### `dify_get_document_segments`
+查询文档分段列表
+- **参数**：
+  - `dataset_id`（必需）- 知识库 ID
+  - `document_id`（必需）- 文档 ID
+  - `keyword`（可选）- 搜索关键词
+  - `status`（可选）- 分段状态（如 "completed"）
+  - `page`（可选）- 页码
+  - `limit`（可选）- 每页返回数量（默认20，最大100）
+- **返回**：文档分段列表及分页信息
+
+#### `dify_get_child_segments`
+查询文档子分段列表
+- **参数**：
+  - `dataset_id`（必需）- 知识库 ID
+  - `document_id`（必需）- 文档 ID
+  - `segment_id`（必需）- 分段 ID
+  - `keyword`（可选）- 搜索关键词
+  - `page`（可选）- 页码（默认1）
+  - `limit`（可选）- 每页返回数量（默认20，最大100）
+- **返回**：子分段列表及分页信息
+
+#### `dify_get_segment_detail`
+查询文档分段详细信息
+- **参数**：
+  - `dataset_id`（必需）- 知识库 ID
+  - `document_id`（必需）- 文档 ID  
+  - `segment_id`（必需）- 分段 ID
+- **返回**：分段详细信息，包含内容、关键词、子分段等
+
 ### 搜索和检索
 
 #### `dify_search_knowledge_base`
-在知识库中使用语义搜索查找文档
+在知识库中进行智能搜索，支持多种搜索方法和高级参数
 - **参数**：
   - `knowledge_base_id`（必需）- 知识库 ID
-  - `query`（必需）- 搜索查询
-  - `top_k`（可选）- 返回结果数量
-- **返回**：按相关性评分排序的搜索结果
+  - `query`（必需）- 搜索查询内容
+  - `top_k`（可选）- 返回结果数量（默认3）
+  - `search_method`（可选）- 搜索方法：
+    - `semantic_search`（默认）- 语义搜索
+    - `keyword_search` - 关键词搜索
+    - `full_text_search` - 全文搜索
+    - `hybrid_search` - 混合搜索
+  - `score_threshold`（可选）- 最小相关性分数阈值
+  - `score_threshold_enabled`（可选）- 是否启用分数过滤
+  - `reranking_enable`（可选）- 是否启用重排序（默认true）
+- **返回**：包含分段内容、相关性分数、关键词、位置等详细信息的搜索结果
 
 ## 🚦 使用方式
 

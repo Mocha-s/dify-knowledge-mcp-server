@@ -62,13 +62,16 @@ DifyKnowledgeMcpServer (Main Server Class)
 
 ## Available MCP Tools
 
-The server exposes 5 tools for Dify Knowledge Base operations:
+The server exposes 8 tools for Dify Knowledge Base operations:
 
 1. `dify_list_knowledge_bases` - List available knowledge bases
 2. `dify_show_knowledge_base` - Get knowledge base details
-3. `dify_list_documents` - List documents in a knowledge base  
+3. `dify_list_documents_bases` - List documents in a knowledge base  
 4. `dify_show_document_details` - Get document details
 5. `dify_search_knowledge_base` - Semantic search within knowledge base
+6. `dify_get_document_segments` - Get segments of a specific document
+7. `dify_get_child_segments` - Get child segments of a document segment
+8. `dify_get_segment_detail` - Get detailed information about a specific segment
 
 ## Environment Configuration
 
